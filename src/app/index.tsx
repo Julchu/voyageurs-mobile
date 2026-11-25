@@ -1,0 +1,15 @@
+import { View } from "react-native";
+import { MapStoreProvider } from "@/components/map/map-store";
+import { TripMap } from "@/components/map/trip-map";
+import { TripDrawer } from "@/components/trips-drawer/trip-drawer";
+
+export default function MapScreen() {
+  return (
+    <MapStoreProvider>
+      <View className="flex-1 bg-gray-100">
+        <TripMap />
+        <TripDrawer />
+      </View>
+    </MapStoreProvider>
+  );
+}
