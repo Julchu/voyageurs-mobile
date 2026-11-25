@@ -1,42 +1,88 @@
 import { Pressable, Text, View } from "react-native";
+import { FlyToIcon } from "@/components/ui/icons/map-icons";
+import { MoveDownArrow, MoveUpArrow } from "@/components/ui/icons/move-icons";
+import { PinRemoveIcon } from "@/components/ui/icons/pin-icons";
+import { VerticalEllipsisIcon } from "@/components/ui/icons/stop-card-icons";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import type { TripStopDraft } from "@/types/trip-draft";
+
+export type StopActions = {
+  flyTo: (stop: TripStopDraft) => void;
+  move: (from: number, to: number) => void;
+  remove: (stop: TripStopDraft) => void;
+};
 
 type TripStopItemProps = {
   stop: TripStopDraft;
   index: number;
-  onPress: () => void;
-  onRemove: () => void;
+  isLast: boolean;
+  actions: StopActions;
 };
 
-// TODO: port the web's SVG icons with react-native-svg.
-export const TripStopItem = ({ stop, index, onPress, onRemove }: TripStopItemProps) => (
-  <View className="flex-row items-center gap-2 px-3 py-2">
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`Show ${stop.name} on the map`}
-      className="min-w-0 flex-1 flex-row items-center gap-3 rounded-2xl px-1.5 py-1 active:bg-neutral-50"
-    >
-      <View className="size-8 items-center justify-center rounded-full bg-blue-500">
-        <Text className="text-sm font-semibold text-white">{index + 1}</Text>
-      </View>
-      <View className="min-w-0 flex-1">
-        <Text numberOfLines={1} className="font-semibold text-neutral-950">
-          {stop.name}
-        </Text>
-        <Text numberOfLines={1} className="text-sm text-neutral-500 capitalize">
-          {stop.streetAddress || stop.category.replaceAll("_", " ") || "No address"}
-        </Text>
-      </View>
-    </Pressable>
-    <Pressable
-      onPress={onRemove}
+const iconClass = "size-6 fill-none stroke-blue-500";
+
+const StopActionsMenu = ({ stop, index, isLast, actions }: TripStopItemProps) => (
+  <Menu>
+    <MenuTrigger
+      accessibilityLabel={`Actions for ${stop.name}`}
       hitSlop={8}
-      accessibilityRole="button"
-      accessibilityLabel={`Remove ${stop.name}`}
-      className="size-9 items-center justify-center rounded-full active:bg-red-50"
+      className="size-9 items-center justify-center rounded-full active:bg-blue-50"
     >
-      <Text className="text-base text-red-500">✕</Text>
-    </Pressable>
-  </View>
+      <VerticalEllipsisIcon className="size-6 fill-blue-500" />
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem
+        icon={<FlyToIcon className={iconClass} />}
+        label="Fly to location"
+        onPress={() => actions.flyTo(stop)}
+      />
+      {index !== 0 ? (
+        <MenuItem
+          icon={<MoveUpArrow className={iconClass} />}
+          label="Move Up"
+          onPress={() => actions.move(index, index - 1)}
+        />
+      ) : null}
+      {!isLast ? (
+        <MenuItem
+          icon={<MoveDownArrow className={iconClass} />}
+          label="Move Down"
+          onPress={() => actions.move(index, index + 1)}
+        />
+      ) : null}
+      <MenuItem
+        icon={<PinRemoveIcon className="size-6 fill-none stroke-red-500" />}
+        label="Remove"
+        onPress={() => actions.remove(stop)}
+      />
+    </MenuContent>
+  </Menu>
 );
+
+export const TripStopItem = (props: TripStopItemProps) => {
+  const { stop, index, actions } = props;
+
+  return (
+    <View className="flex-row items-center gap-2 px-3 py-2">
+      <Pressable
+        onPress={() => actions.flyTo(stop)}
+        accessibilityRole="button"
+        accessibilityLabel={`Show ${stop.name} on the map`}
+        className="min-w-0 flex-1 flex-row items-center gap-3 rounded-2xl px-1.5 py-1 active:bg-neutral-50"
+      >
+        <View className="size-8 items-center justify-center rounded-full bg-blue-500">
+          <Text className="text-sm font-semibold text-white">{index + 1}</Text>
+        </View>
+        <View className="min-w-0 flex-1">
+          <Text numberOfLines={1} className="font-semibold text-neutral-950">
+            {stop.name}
+          </Text>
+          <Text numberOfLines={1} className="text-sm text-neutral-500 capitalize">
+            {stop.streetAddress || stop.category.replaceAll("_", " ") || "No address"}
+          </Text>
+        </View>
+      </Pressable>
+      <StopActionsMenu {...props} />
+    </View>
+  );
+};

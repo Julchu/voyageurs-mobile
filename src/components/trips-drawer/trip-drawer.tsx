@@ -2,7 +2,7 @@ import BottomSheet, { BottomSheetFlatList } from "@gorhom/bottom-sheet";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { flyTo, useMapStore } from "@/components/map/map-store";
-import { TripStopItem } from "@/components/trips-drawer/trip-stop-item";
+import { type StopActions, TripStopItem } from "@/components/trips-drawer/trip-stop-item";
 import { useTripStore } from "@/providers/trip-store-provider";
 import type { TripDraft } from "@/types/trip-draft";
 import { stopCountLabel, stopId } from "@/utils/trip-stop";
@@ -32,7 +32,14 @@ export const TripDrawer = () => {
   const insets = useSafeAreaInsets();
   const camera = useMapStore((state) => state.camera);
   const trip = useTripStore(({ currentTrip }) => currentTrip);
+  const moveStop = useTripStore((state) => state.moveStop);
   const removeStop = useTripStore((state) => state.removeStop);
+
+  const actions: StopActions = {
+    flyTo: (stop) => flyTo(camera, stop.coordinates),
+    move: moveStop,
+    remove: (stop) => removeStop(stopId(stop)),
+  };
 
   return (
     <BottomSheet
@@ -58,8 +65,8 @@ export const TripDrawer = () => {
           <TripStopItem
             stop={item}
             index={index}
-            onPress={() => flyTo(camera, item.coordinates)}
-            onRemove={() => removeStop(stopId(item))}
+            isLast={index === trip.stops.length - 1}
+            actions={actions}
           />
         )}
       />
