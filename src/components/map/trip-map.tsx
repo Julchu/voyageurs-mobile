@@ -55,8 +55,9 @@ export const TripMap = () => {
       <VectorSource id="poi-taps" url="mapbox://mapbox.mapbox-streets-v8" onPress={onPoiPress}>
         <CircleLayer id="poi-tap-areas" sourceLayerID="poi_label" style={{ circleRadius: 16, circleOpacity: 0 }} />
       </VectorSource>
+      {/* rnmapbox drops a MarkerView that React moves, so a reordered stop remounts its marker instead. */}
       {stops.map((stop, index) => (
-        <MarkerView key={stop.clientId} coordinate={[stop.coordinates.lng, stop.coordinates.lat]}>
+        <MarkerView key={`${stop.clientId}:${index}`} coordinate={[stop.coordinates.lng, stop.coordinates.lat]}>
           <View className="size-7 items-center justify-center rounded-full border-2 border-white bg-blue-700 shadow">
             <Text className="text-xs font-medium text-white">{index + 1}</Text>
           </View>
