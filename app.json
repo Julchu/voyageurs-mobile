@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "voyageurs-mobile",
+    "name": "Voyageurs",
     "slug": "voyageurs-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.voyageurs.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +17,21 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.voyageurs.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-sqlite",
+      "@rnmapbox/maps"
+    ],
+    "scheme": "voyageurs",
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
