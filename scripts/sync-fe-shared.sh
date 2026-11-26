@@ -17,13 +17,19 @@ for file in \
   components/map-box/utils/mapbox-search-box.ts \
   components/map-box/utils/poi-click-place.ts \
   components/place-info-card/utils/place-category.ts \
+  components/trip-stops/styles.ts \
+  components/ui/button-styles.ts \
   hooks/use-debounced-value.ts \
   hooks/use-searches.ts \
+  hooks/use-stop-details.ts \
+  hooks/use-trip-draft.ts \
   providers/create-store-context.tsx \
   providers/search-store-provider.tsx \
+  providers/stop-details-store-provider.tsx \
   providers/trip-store-provider.tsx \
   providers/user-store-provider.tsx \
   stores/search-store.ts \
+  stores/stop-details-store.ts \
   stores/trip-edits.ts \
   stores/trip-save.ts \
   stores/trip-store.ts \
@@ -40,6 +46,7 @@ for file in \
   utils/place-identity.ts \
   utils/place-name.ts \
   utils/place-record.ts \
+  utils/stop-details.ts \
   utils/trip-scheduler.ts \
   utils/trip-stop.ts \
   utils/trip-sync.ts \

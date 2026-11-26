@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { StopsTable } from "@/components/trip-stops/stops-table";
 
 export default function StopsPage() {
-  return <ComingSoon title="Trip stops" />;
+  return <StopsTable />;
 }
