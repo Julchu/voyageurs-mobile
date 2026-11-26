@@ -12,7 +12,10 @@ const StyledSvg = styled(BaseSvg, {
 
 const SIZE_CLASS = /(^|\s)(size|w|h)-/;
 
-/** An Svg that takes size, fill, stroke and text color classes like the web icons. A size class beats the default width and height, as in CSS. */
+/**
+ * An Svg that takes size, fill, stroke and text color classes like the web icons. A size class beats the default width and height, as in CSS.
+ * animate-* classes crash on it (Reanimated can't animate an Svg's transform), so animate a View around it instead.
+ */
 export const Svg = ({ className = "", width, height, ...props }: IconProps) => {
   const defaultSize = SIZE_CLASS.test(className) ? {} : { width, height };
   return <StyledSvg {...props} {...defaultSize} className={className} />;

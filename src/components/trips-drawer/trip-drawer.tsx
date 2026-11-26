@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { type ComponentRef, createRef } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { CONTROLS_WIDTH, PANEL_GAP, SEARCH_BAR_HEIGHT } from "@/components/map/map-panel-layout";
 import { flyTo, useMapStore } from "@/components/map/map-store";
 import { type StopActions, TripStopItem } from "@/components/trips-drawer/trip-stop-item";
 import { useTripStore } from "@/providers/trip-store-provider";
@@ -58,9 +59,15 @@ export const TripDrawer = () => {
       index={1}
       snapPoints={SNAP_POINTS}
       enableDynamicSizing={false}
-      detached
-      bottomInset={insets.bottom + 8}
-      style={{ marginHorizontal: 16 }}
+      // Not `detached`: that stops clipping, so the sheet spilled under the search bar.
+      // The container clips it above the search bar and rounds its bottom like the web's floating panel.
+      bottomInset={insets.bottom + PANEL_GAP + SEARCH_BAR_HEIGHT + PANEL_GAP}
+      containerStyle={{
+        marginLeft: CONTROLS_WIDTH,
+        marginRight: PANEL_GAP,
+        borderBottomLeftRadius: 24,
+        borderBottomRightRadius: 24,
+      }}
       backgroundStyle={{ borderRadius: 24 }}
       handleIndicatorStyle={{ width: 48, backgroundColor: "#d4d4d4" }}
     >

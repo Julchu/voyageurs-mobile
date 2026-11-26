@@ -27,7 +27,13 @@
       "expo-router",
       "expo-status-bar",
       "expo-sqlite",
-      "@rnmapbox/maps"
+      "@rnmapbox/maps",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Voyageurs shows where you are on the map."
+        }
+      ]
     ],
     "scheme": "voyageurs",
     "experiments": {
