@@ -1,8 +1,10 @@
+import { cn } from "cn";
 import { Pressable, Text, View } from "react-native";
+import Sortable, { type CustomHandleProps } from "react-native-sortables";
 import { FlyToIcon } from "@/components/ui/icons/map-icons";
 import { MoveDownArrow, MoveUpArrow } from "@/components/ui/icons/move-icons";
 import { PinRemoveIcon } from "@/components/ui/icons/pin-icons";
-import { VerticalEllipsisIcon } from "@/components/ui/icons/stop-card-icons";
+import { GripIcon, VerticalEllipsisIcon } from "@/components/ui/icons/stop-card-icons";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import type { TripStopDraft } from "@/types/trip-draft";
 
@@ -17,6 +19,9 @@ type TripStopItemProps = {
   stop: TripStopDraft;
   index: number;
   isLast: boolean;
+  /** Reordering shows only while editing, like the web. */
+  editing?: boolean;
+  handle?: CustomHandleProps["mode"];
   actions: StopActions;
 };
 
@@ -60,11 +65,24 @@ const StopActionsMenu = ({ stop, index, isLast, actions }: TripStopItemProps) =>
   </Menu>
 );
 
+/** The web's grip. Dragging it reorders the stop; the rest of the row still scrolls and moves the sheet. */
+const StopDragHandle = ({ name, mode }: { name: string; mode: CustomHandleProps["mode"] }) => (
+  <Sortable.Handle mode={mode}>
+    <View
+      accessibilityLabel={`Reorder ${name}`}
+      className={mode === "draggable" ? "size-8 items-center justify-center" : "size-8 items-center justify-center opacity-40"}
+    >
+      <GripIcon className="size-5 fill-neutral-400" />
+    </View>
+  </Sortable.Handle>
+);
+
 export const TripStopItem = (props: TripStopItemProps) => {
-  const { stop, index, actions } = props;
+  const { stop, index, editing, handle = "draggable", actions } = props;
 
   return (
-    <View className="flex-row items-center gap-2 px-3 py-2">
+    <View className={cn("flex-row items-center gap-2 bg-white py-2 pr-3", editing ? "pl-1" : "pl-3")}>
+      {editing ? <StopDragHandle name={stop.name} mode={handle} /> : null}
       <Pressable
         onPress={() => actions.open(stop)}
         accessibilityRole="button"

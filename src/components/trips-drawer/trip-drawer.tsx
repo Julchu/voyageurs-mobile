@@ -1,7 +1,8 @@
-import BottomSheet, { BottomSheetFlatList, BottomSheetFooter, BottomSheetTextInput } from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetFooter, BottomSheetScrollView, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import { type ComponentRef, createRef, useState } from "react";
 import { Text, View } from "react-native";
+import Sortable from "react-native-sortables";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   CONTROLS_WIDTH,
@@ -110,6 +111,8 @@ export const TripDrawer = () => {
   const editing = !signedIn || !trip.publicId || isEditingTrip;
   const moveStop = useTripStore((state) => state.moveStop);
   const removeStop = useTripStore((state) => state.removeStop);
+  const [drops, setDrops] = useState(0);
+  const slotsByStop = new Map(trip.timeSlots.map((slot) => [slot.stopId, slot]));
 
   const actions: StopActions = {
     open: (stop) => openPlacePopup.openWithPayload(stop),
@@ -156,24 +159,38 @@ export const TripDrawer = () => {
           </BottomSheetFooter>
         )}
       >
-        <BottomSheetFlatList
-          data={trip.stops}
-          keyExtractor={(stop) => stop.clientId}
-          ListHeaderComponent={<TripHeader editing={editing} isSaving={isSaving} onEdit={() => setIsEditingTrip(true)} />}
-          ListEmptyComponent={
-            <Text className="px-5 pt-3 text-sm text-neutral-500">
-              Tap a place on the map to add it to this trip.
-            </Text>
-          }
-          renderItem={({ item, index }) => (
-            <TripStopItem
-              stop={item}
-              index={index}
-              isLast={index === trip.stops.length - 1}
-              actions={actions}
+        <BottomSheetScrollView keyboardShouldPersistTaps="handled">
+          <TripHeader editing={editing} isSaving={isSaving} onEdit={() => setIsEditingTrip(true)} />
+          {trip.stops.length ? (
+            <Sortable.Grid
+              // Redraws from the store after each drop, so a move the store rejects snaps back.
+              key={drops}
+              data={trip.stops}
+              keyExtractor={(stop) => stop.clientId}
+              // Drags start only from a row's grip, right away, so they claim the touch before the sheet's own pan.
+              customHandle
+              dragActivationDelay={0}
+              overDrag="vertical"
+              onDragEnd={({ fromIndex, toIndex }) => {
+                if (fromIndex !== toIndex) moveStop(fromIndex, toIndex);
+                setDrops((count) => count + 1);
+              }}
+              renderItem={({ item, index }) => (
+                <TripStopItem
+                  stop={item}
+                  index={index}
+                  isLast={index === trip.stops.length - 1}
+                  editing={editing}
+                  // Like the web: nothing moves while saving, and a reserved stop holds its place.
+                  handle={isSaving ? "non-draggable" : slotsByStop.get(stopId(item))?.locked ? "fixed-order" : "draggable"}
+                  actions={actions}
+                />
+              )}
             />
+          ) : (
+            <Text className="px-5 pt-3 text-sm text-neutral-500">Tap a place on the map to add it to this trip.</Text>
           )}
-        />
+        </BottomSheetScrollView>
       </BottomSheet>
     </View>
   );
