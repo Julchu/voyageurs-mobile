@@ -1,6 +1,6 @@
 // Generated from voyageurs-fe by scripts/sync-fe-icons.mjs. Do not edit.
 import { G, Rect, Defs, ClipPath } from "react-native-svg";
-import { type IconProps, Path, Svg } from "./svg";
+import { Path, Svg } from "./svg";
 export const GoogleIcon = () => {
   return (
     <Svg

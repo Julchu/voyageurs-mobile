@@ -42,7 +42,7 @@ export const convertIcon = (source) => {
   const imports = [
     primitives.length && `import { ${primitives.join(", ")} } from "react-native-svg";`,
     body.includes("<View") && `import { View } from "react-native";`,
-    `import { type IconProps, ${body.includes("<Path") ? "Path, " : ""}Svg } from "./svg";`,
+    `import { ${[body.includes("IconProps") && "type IconProps", body.includes("<Path") && "Path", "Svg"].filter(Boolean).join(", ")} } from "./svg";`,
   ].filter(Boolean);
   return [
     "// Generated from voyageurs-fe by scripts/sync-fe-icons.mjs. Do not edit.",
