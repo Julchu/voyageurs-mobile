@@ -11,6 +11,9 @@ for file in \
   api/searches.ts \
   api/tripadvisor-photos.ts \
   api/trips.ts \
+  components/calendar/calendar-time.ts \
+  components/calendar/open-hours.ts \
+  components/calendar/use-slot-schedule.ts \
   components/map-box/utils/mapbox-api.ts \
   components/map-box/utils/mapbox-place-parsing.ts \
   components/map-box/utils/mapbox-places-api.ts \

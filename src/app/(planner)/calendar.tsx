@@ -1,5 +1,5 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { TripCalendar } from "@/components/calendar/trip-calendar";
 
 export default function CalendarPage() {
-  return <ComingSoon title="Calendar" />;
+  return <TripCalendar />;
 }

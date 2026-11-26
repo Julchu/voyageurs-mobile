@@ -34,7 +34,8 @@
           "locationWhenInUsePermission": "Voyageurs shows where you are on the map."
         }
       ],
-      "expo-image"
+      "expo-image",
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "voyageurs",
     "experiments": {
