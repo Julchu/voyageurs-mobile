@@ -1,5 +1,5 @@
 #!/bin/sh
-# Copies the web app's platform-free trip code. Edit these files in voyageurs-fe, then rerun.
+# Copies the web app's platform-free trip code (api/client.ts stays mobile's own: it calls the backend directly). Edit these files in voyageurs-fe, then rerun.
 # shortcut: plain copies, upgrade to a shared pnpm workspace package once both apps live in one repo.
 set -eu
 
@@ -7,7 +7,6 @@ FE="$(dirname "$0")/../../voyageurs-fe/src"
 APP="$(dirname "$0")/../src"
 
 for file in \
-  api/client.ts \
   api/searches.ts \
   api/tripadvisor-photos.ts \
   api/trips.ts \
@@ -23,6 +22,7 @@ for file in \
   components/trip-stops/styles.ts \
   components/ui/button-styles.ts \
   hooks/use-debounced-value.ts \
+  hooks/use-logout.ts \
   hooks/use-searches.ts \
   hooks/use-stop-details.ts \
   hooks/use-trip-draft.ts \

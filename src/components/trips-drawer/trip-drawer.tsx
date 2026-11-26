@@ -1,6 +1,6 @@
-import BottomSheet, { BottomSheetFlatList } from "@gorhom/bottom-sheet";
+import BottomSheet, { BottomSheetFlatList, BottomSheetFooter, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
-import { type ComponentRef, createRef } from "react";
+import { type ComponentRef, createRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -14,7 +14,14 @@ import {
   type StopActions,
   TripStopItem,
 } from "@/components/trips-drawer/trip-stop-item";
+import { TripSelector } from "@/components/trips-drawer/trip-selector";
+import { EditorFooter } from "@/components/ui/editor-footer";
+import { XIcon } from "@/components/ui/icons/close-icons";
+import { PencilPinIcon, PinMenuButton } from "@/components/ui/icons/pin-icons";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
+import { useTripDraft } from "@/hooks/use-trip-draft";
 import { useTripStore } from "@/providers/trip-store-provider";
+import { useUserStore } from "@/providers/user-store-provider";
 import type { TripDraft } from "@/types/trip-draft";
 import { stopCountLabel, stopId } from "@/utils/trip-stop";
 import { dateLabel } from "@/utils/trip-time";
@@ -38,22 +45,69 @@ const tripSummary = ({ startDate, endDate, stops }: TripDraft) => {
     : count;
 };
 
-const TripHeader = ({ trip }: { trip: TripDraft }) => (
-  <View className="border-b border-neutral-100 px-5 pt-1 pb-4">
-    <Text numberOfLines={1} className="text-xl font-bold text-neutral-950">
-      {trip.name.trim() || "My Trip"}
-    </Text>
-    <Text className="mt-0.5 text-sm font-medium text-neutral-500">
-      {tripSummary(trip)}
-    </Text>
-  </View>
+const TripDrawerMenu = ({ onEdit }: { onEdit: () => void }) => (
+  <Menu>
+    <MenuTrigger accessibilityLabel="Trip menu" className="size-11 items-center justify-center rounded-full bg-blue-500 active:bg-green-500">
+      <PinMenuButton className="size-6 fill-none stroke-white" />
+    </MenuTrigger>
+    <MenuContent>
+      <MenuItem icon={<PencilPinIcon className="size-6 fill-blue-500" />} label="Edit Trip" onPress={onEdit} />
+      <MenuItem
+        icon={<XIcon className="size-6 stroke-red-500" />}
+        label="Close"
+        onPress={() => tripDrawerRef.current?.snapToIndex(0)}
+      />
+    </MenuContent>
+  </Menu>
 );
+
+/** Title, summary and menu; the name is editable until the trip is saved, or after Edit Trip. Like the web's TripContent. */
+const TripHeader = ({ editing, isSaving, onEdit }: { editing: boolean; isSaving: boolean; onEdit: () => void }) => {
+  const signedIn = useUserStore(({ userInfo }) => !!userInfo);
+  const trip = useTripStore(({ currentTrip }) => currentTrip);
+  const renameTrip = useTripStore((state) => state.renameTrip);
+
+  return (
+    <View className="border-b border-neutral-100 pb-4">
+      <View className="flex-row items-center gap-3 px-5 pt-1">
+        <View className="min-w-0 flex-1">
+          {signedIn ? (
+            <TripSelector />
+          ) : (
+            <Text numberOfLines={1} className="text-xl font-bold text-neutral-950">
+              {trip.name.trim() || "My Trip"}
+            </Text>
+          )}
+          <Text className="mt-0.5 text-sm font-medium text-neutral-500">{tripSummary(trip)}</Text>
+        </View>
+        <TripDrawerMenu onEdit={onEdit} />
+      </View>
+      {editing ? (
+        <View className="px-5 pt-4">
+          {/* gorhom's input keeps the sheet above the keyboard. */}
+          <BottomSheetTextInput
+            placeholder="Name your trip"
+            accessibilityLabel="Trip name"
+            value={trip.name}
+            onChangeText={renameTrip}
+            maxLength={255}
+            editable={!isSaving}
+            style={{ height: 40, borderRadius: 12, borderWidth: 1, borderColor: "#e5e5e5", paddingHorizontal: 12, fontSize: 16 }}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+};
 
 /** The trip's stops in a sheet over the map. The map stays usable behind it. */
 export const TripDrawer = () => {
   const insets = useSafeAreaInsets();
   const camera = useMapStore((state) => state.camera);
-  const trip = useTripStore(({ currentTrip }) => currentTrip);
+  const signedIn = useUserStore(({ userInfo }) => !!userInfo);
+  const [isEditingTrip, setIsEditingTrip] = useState(false);
+  const { trip, isDirty, isSaving, canSave, save, reset } = useTripDraft();
+  const editing = !signedIn || !trip.publicId || isEditingTrip;
   const moveStop = useTripStore((state) => state.moveStop);
   const removeStop = useTripStore((state) => state.removeStop);
 
@@ -84,11 +138,28 @@ export const TripDrawer = () => {
         detached
         backgroundStyle={{ borderRadius: 24 }}
         handleIndicatorStyle={{ width: 48, backgroundColor: "#d4d4d4" }}
+        footerComponent={(props) => (
+          <BottomSheetFooter {...props}>
+            <EditorFooter
+              isDirty={isDirty}
+              isEditing={isEditingTrip}
+              isSaving={isSaving}
+              canSave={canSave}
+              resetLabel="Restore"
+              // A failed save keeps the editor open so the name can be fixed.
+              onSave={() => void save().then((saved) => saved && setIsEditingTrip(false))}
+              onReset={() => {
+                reset();
+                setIsEditingTrip(false);
+              }}
+            />
+          </BottomSheetFooter>
+        )}
       >
         <BottomSheetFlatList
           data={trip.stops}
           keyExtractor={(stop) => stop.clientId}
-          ListHeaderComponent={<TripHeader trip={trip} />}
+          ListHeaderComponent={<TripHeader editing={editing} isSaving={isSaving} onEdit={() => setIsEditingTrip(true)} />}
           ListEmptyComponent={
             <Text className="px-5 pt-3 text-sm text-neutral-500">
               Tap a place on the map to add it to this trip.
