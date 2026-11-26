@@ -7,6 +7,7 @@ import { Fragment } from "react";
 import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { FullWindowOverlay } from "react-native-screens";
+import { Header } from "@/components/header/header";
 import { TripStoreProvider } from "@/providers/trip-store-provider";
 
 // On iOS, menus open in their own window so the bottom sheet's gestures can't swallow taps outside them.
@@ -17,7 +18,16 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <TripStoreProvider trips={[]} tripsServerLoaded={false}>
-        <Stack screenOptions={{ headerShown: false }} />
+        {/* The map stays mounted under the planner card. A contained modal keeps the header drawn above it.
+            Singular: switching planner pages reuses the one card instead of stacking another. */}
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen
+            name="(planner)"
+            dangerouslySingular
+            options={{ presentation: "containedTransparentModal", animation: "fade" }}
+          />
+        </Stack>
+        <Header />
         <MenuWindow>
           <PortalHost />
         </MenuWindow>

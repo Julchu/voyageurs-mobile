@@ -1,4 +1,6 @@
 import BottomSheet, { BottomSheetFlatList } from "@gorhom/bottom-sheet";
+import { router } from "expo-router";
+import { type ComponentRef, createRef } from "react";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { flyTo, useMapStore } from "@/components/map/map-store";
@@ -9,6 +11,15 @@ import { stopCountLabel, stopId } from "@/utils/trip-stop";
 import { dateLabel } from "@/utils/trip-time";
 
 const SNAP_POINTS = ["15%", "50%", "90%"];
+
+// One drawer per app, like the web's tripDrawerHandle.
+const tripDrawerRef = createRef<ComponentRef<typeof BottomSheet>>();
+
+/** Back to the map with the drawer half open. */
+export const openTripDrawer = () => {
+  router.dismissTo("/");
+  tripDrawerRef.current?.snapToIndex(1);
+};
 
 /** "Nov 18 – Nov 28 · 8 stops", or just the stop count before dates are set. */
 const tripSummary = ({ startDate, endDate, stops }: TripDraft) => {
@@ -43,6 +54,7 @@ export const TripDrawer = () => {
 
   return (
     <BottomSheet
+      ref={tripDrawerRef}
       index={1}
       snapPoints={SNAP_POINTS}
       enableDynamicSizing={false}

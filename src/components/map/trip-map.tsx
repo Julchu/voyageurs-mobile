@@ -1,6 +1,7 @@
 import Mapbox, { Camera, CircleLayer, MapView, MarkerView, VectorSource } from "@rnmapbox/maps";
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { HEADER_HEIGHT } from "@/components/header/header";
 import { useMapStore } from "@/components/map/map-store";
 import { useTripStore } from "@/providers/trip-store-provider";
 import type { Place } from "@/types/place";
@@ -46,8 +47,8 @@ export const TripMap = () => {
       style={{ flex: 1 }}
       styleURL={STANDARD_STYLE}
       scaleBarEnabled={false}
-      logoPosition={{ top: insets.top, left: 16 }}
-      attributionPosition={{ top: insets.top, right: 16 }}
+      logoPosition={{ top: insets.top + HEADER_HEIGHT, left: 16 }}
+      attributionPosition={{ top: insets.top + HEADER_HEIGHT, right: 16 }}
     >
       <Camera ref={setCamera} defaultSettings={{ centerCoordinate: DEFAULT_CENTER, zoomLevel: 15.5 }} />
       {/* shortcut: rnmapbox can't tap Standard style POIs, so this taps an invisible copy of the same Streets POIs.
