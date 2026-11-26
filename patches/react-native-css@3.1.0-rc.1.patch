@@ -1,0 +1,28 @@
+diff --git a/dist/commonjs/native/styles/functions/color-mix.js b/dist/commonjs/native/styles/functions/color-mix.js
+index 7c099e6560d5805c7c159fa54c07d6e48b1ab549..a7eb33e0687354077e11ba18c64428adc9ae1486 100644
+--- a/dist/commonjs/native/styles/functions/color-mix.js
++++ b/dist/commonjs/native/styles/functions/color-mix.js
+@@ -13,7 +13,8 @@ const colorMix = (resolveValue, value) => {
+   if (!Array.isArray(resolved)) return;
+ 
+   // Resolved descriptors may be cached and shared by another styled component.
+-  const args = [...resolved];
++  // Patched: the compiler ends args with null (bg-blue-500/50), which made every opacity color fail.
++  const args = resolved.filter(arg => arg != null);
+   try {
+     const space = args.shift();
+     const leftValue = args.shift();
+diff --git a/dist/module/native/styles/functions/color-mix.js b/dist/module/native/styles/functions/color-mix.js
+index 4cdd49dc3d602ea98b70e6079d111b9cc5d5ed37..5bc77eb9108cb10c2982deb427a55004df05ec3d 100644
+--- a/dist/module/native/styles/functions/color-mix.js
++++ b/dist/module/native/styles/functions/color-mix.js
+@@ -9,7 +9,8 @@ export const colorMix = (resolveValue, value) => {
+   if (!Array.isArray(resolved)) return;
+ 
+   // Resolved descriptors may be cached and shared by another styled component.
+-  const args = [...resolved];
++  // Patched: the compiler ends args with null (bg-blue-500/50), which made every opacity color fail.
++  const args = resolved.filter(arg => arg != null);
+   try {
+     const space = args.shift();
+     const leftValue = args.shift();
