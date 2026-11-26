@@ -9,10 +9,10 @@ import {
 } from "@/components/map-box/utils/mapbox-search-box";
 import { flyTo, mapCenter, useMapStore } from "@/components/map/map-store";
 import { CONTROLS_WIDTH, PANEL_GAP, SEARCH_BAR_HEIGHT } from "@/components/map/map-panel-layout";
+import { openPlacePopup } from "@/components/place-info-card/utils/place-popup-handle";
 import { MapSearchIcon } from "@/components/ui/icons/map-icons";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { useSearches } from "@/hooks/use-searches";
-import { useTripStore } from "@/providers/trip-store-provider";
 import type { SearchSuggestion } from "@/types/mapbox";
 import type { Place, PlaceSearch } from "@/types/place";
 import { placeIdentity } from "@/utils/place-identity";
@@ -43,7 +43,6 @@ export const AddressSearch = () => {
   const keyboard = useAnimatedKeyboard();
   const map = useMapStore((state) => state.map);
   const camera = useMapStore((state) => state.camera);
-  const addStop = useTripStore((state) => state.addStop);
   const { searches, logSearch } = useSearches();
   const sessionRef = useRef<{ token: string; startedAt: number; requests: number } | null>(null);
   const retrieveAbortRef = useRef<AbortController | null>(null);
@@ -105,10 +104,9 @@ export const AddressSearch = () => {
     return () => controller.abort();
   }, [debounced, query, open, map]);
 
-  // shortcut: a pick adds the place straight away, like a map tap, until the place card is ported.
   const choose = (place: Place) => {
+    openPlacePopup.openWithPayload(place);
     flyTo(camera, place.coordinates);
-    addStop(place);
   };
 
   const selectOption = (option: AddressOption) => {

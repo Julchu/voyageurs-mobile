@@ -9,11 +9,12 @@ import Mapbox, {
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { HEADER_HEIGHT } from "@/components/header/header";
+import { placeFromFeature } from "@/components/map-box/utils/poi-click-place";
 import { useMapStore } from "@/components/map/map-store";
+import { openPlacePopup } from "@/components/place-info-card/utils/place-popup-handle";
 import { MapPinFilled } from "@/components/ui/icons/pin-icons";
 import { useTripStore } from "@/providers/trip-store-provider";
 import { useUserStore } from "@/providers/user-store-provider";
-import type { Place } from "@/types/place";
 
 Mapbox.setAccessToken(process.env.EXPO_PUBLIC_MAPBOX_TOKEN ?? "");
 
@@ -38,24 +39,6 @@ const BASEMAP_CONFIG = {
   showPedestrianRoads: true,
 };
 
-/** A partial place from a tapped POI. Mirrors the web's placeFromFeature. */
-const placeFromFeature = ({ id, geometry, properties }: GeoJSON.Feature): Place | null => {
-  if (geometry.type !== "Point") return null;
-  const [lng, lat] = geometry.coordinates;
-  const name = properties?.name_en || properties?.name;
-  if (typeof lng !== "number" || typeof lat !== "number") return null;
-  if (typeof name !== "string" || !name) return null;
-
-  return {
-    id: typeof id === "number" ? id : undefined,
-    name,
-    category: typeof properties?.class === "string" ? properties.class : "",
-    streetAddress: "",
-    areaAddress: "",
-    coordinates: { lat, lng },
-  };
-};
-
 /** The map, with a numbered marker per trip stop and a pin at the user's last location. */
 export const TripMap = () => {
   const insets = useSafeAreaInsets();
@@ -65,12 +48,11 @@ export const TripMap = () => {
   const performanceMode = useMapStore((state) => state.performanceMode);
   const lastLocation = useUserStore((state) => state.lastLocation);
   const stops = useTripStore(({ currentTrip }) => currentTrip.stops);
-  const addStop = useTripStore((state) => state.addStop);
 
-  // shortcut: a tap adds the place straight away, upgrade to the place card once it's ported.
+  // The card looks up address, photos, and category, like a web POI click.
   const onPoiPress = ({ features }: { features: GeoJSON.Feature[] }) => {
     const place = features.map(placeFromFeature).find((hit) => hit !== null);
-    if (place) addStop(place);
+    if (place) openPlacePopup.openWithPayload(place);
   };
 
   return (

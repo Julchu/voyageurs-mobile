@@ -33,7 +33,8 @@
         {
           "locationWhenInUsePermission": "Voyageurs shows where you are on the map."
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "voyageurs",
     "experiments": {

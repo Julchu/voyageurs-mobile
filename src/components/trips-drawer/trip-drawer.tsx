@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CONTROLS_WIDTH, PANEL_GAP, SEARCH_BAR_HEIGHT } from "@/components/map/map-panel-layout";
 import { flyTo, useMapStore } from "@/components/map/map-store";
+import { openPlacePopup } from "@/components/place-info-card/utils/place-popup-handle";
 import { type StopActions, TripStopItem } from "@/components/trips-drawer/trip-stop-item";
 import { useTripStore } from "@/providers/trip-store-provider";
 import type { TripDraft } from "@/types/trip-draft";
@@ -48,6 +49,7 @@ export const TripDrawer = () => {
   const removeStop = useTripStore((state) => state.removeStop);
 
   const actions: StopActions = {
+    open: (stop) => openPlacePopup.openWithPayload(stop),
     flyTo: (stop) => flyTo(camera, stop.coordinates),
     move: moveStop,
     remove: (stop) => removeStop(stopId(stop)),
